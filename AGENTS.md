@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep the hosted preview on TanStack Start with shared clinic screens and in-memory demonstration state; it must never imply a live database connection.
+- Keep the separately deliverable Express application under `local-clinic/`; it runs on the user's Node host because the existing MySQL requires a native MySQL connection, not the hosted Worker runtime.
+- Route all local database access through parameterized SQL in `local-clinic/routes/`; whitelist identifiers and lock the parent consultation before allocating prescription sequence numbers to prevent concurrent duplicates.

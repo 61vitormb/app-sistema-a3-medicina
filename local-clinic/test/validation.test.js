@@ -1,0 +1,15 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { errorResponse, schemas, validateInput, id } from '../routes/validation.js';
+test('CPF duplicado retorna HTTP 400 e mensagem exata', () => assert.deepEqual(errorResponse({ code: 'ER_DUP_ENTRY' }, schemas.pacientes), { status: 400, message: 'Já existe um paciente cadastrado com este CPF' }));
+test('CRM duplicado retorna HTTP 400 e mensagem exata', () => assert.deepEqual(errorResponse({ code: 'ER_DUP_ENTRY' }, schemas.medicos), { status: 400, message: 'Já existe um médico cadastrado com este CRM' }));
+test('Paciente com consultas não pode ser excluído', () => assert.equal(errorResponse({ code: 'ER_ROW_IS_REFERENCED_2' }, schemas.pacientes).status, 400));
+test('Médico com consultas não pode ser excluído', () => assert.equal(errorResponse({ code: 'ER_ROW_IS_REFERENCED_2' }, schemas.medicos).status, 400));
+test('Chave associativa duplicada retorna mensagem amigável', () => assert.equal(errorResponse({ code: 'ER_DUP_ENTRY' }, schemas.vinculos).message, 'Este procedimento já está vinculado a esta consulta. Edite a quantidade ou o registro existente.'));
+const consultation = { data_consulta: '2026-12-05', horario: '10:15', motivo: 'Acompanhamento', diagnostico: '', observacoes_clinicas: '', PACIENTE_codigo_paciente: 1, MEDICO_codigo_medico: 1 };
+test('Somente tipos obrigatórios são aceitos', () => { for (const t of ['PRESENCIAL', 'TELECONSULTA', 'DOMICILIAR']) assert.equal(validateInput('consultas', { ...consultation, tipo_consulta: t }).tipo_consulta, t); assert.throws(() => validateInput('consultas', { ...consultation, tipo_consulta: 'OUTRO' })); });
+test('Diagnóstico e observações vazios viram NULL', () => { const r = validateInput('consultas', { ...consultation, tipo_consulta: 'PRESENCIAL' }); assert.equal(r.diagnostico, null); assert.equal(r.observacoes_clinicas, null); });
+test('Descrição vazia vira NULL', () => assert.equal(validateInput('procedimentos', { nome: 'Exame', categoria: 'Exame Laboratorial', descricao: '' }).descricao, null));
+test('Resultado vazio vira NULL', () => assert.equal(validateInput('vinculos', { PROCEDIMENTO_codigo_procedimento: 1, data_realizacao: '2026-12-01', quantidade: 1, valor_cobrado: 45, resultado: '' }).resultado, null));
+test('Identificadores rejeitam SQL injection', () => assert.throws(() => id('1 OR 1=1')));
+test('Data inexistente é rejeitada', () => assert.throws(() => validateInput('consultas', { ...consultation, tipo_consulta: 'PRESENCIAL', data_consulta: '2026-02-30' })));
