@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 USE clinica_medica;
 
 INSERT INTO PACIENTE (nome_completo, cpf, data_nascimento, telefone, endereco) VALUES

@@ -3,6 +3,7 @@ CREATE DATABASE IF NOT EXISTS clinica_medica
   DEFAULT COLLATE utf8mb4_unicode_ci;
 
 USE clinica_medica;
+SET NAMES utf8mb4;
 
 CREATE TABLE PACIENTE (
     codigo_paciente INTEGER NOT NULL AUTO_INCREMENT,

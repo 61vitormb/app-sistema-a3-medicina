@@ -1,2 +1,106 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clínica — Gestão de cuidado</title><meta name="description" content="Sistema acadêmico de gestão clínica conectado ao MySQL."><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600&display=swap"><script src="https://cdn.tailwindcss.com"></script><script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script><link rel="stylesheet" href="style.css"></head><body><aside class="sidebar"><a class="brand" href="#dashboard"><div class="brand-symbol"><i data-lucide="heart-pulse"></i></div><div><div class="brand-name">clínica<span>.</span></div><div class="brand-caption">GESTÃO DE CUIDADO</div></div></a><div class="nav-label">Principal</div><nav id="nav"></nav><div class="sidebar-bottom"><div class="db-status" id="db-status">Conectando ao MySQL...</div><div class="profile"><div class="avatar">AD</div><div><strong>Administrador</strong><p>Gestão da clínica</p></div></div></div></aside><div class="workspace"><header class="topbar"><button class="icon-btn mobile-menu" id="menu" aria-label="Abrir menu"><i data-lucide="menu"></i></button><div class="breadcrumb">Clínica <i data-lucide="chevron-right"></i><strong id="breadcrumb">Visão geral</strong></div><span class="topbar-date" id="today"></span><button id="refresh" class="icon-btn" title="Atualizar dados" aria-label="Atualizar dados"><i data-lucide="refresh-cw"></i></button><div class="avatar">AD</div></header><main class="content" id="main"></main><footer class="page-footer"><span>© 2026 Clínica · Gestão de cuidado</span><span>Avaliação A3 · clinica_medica</span></footer></div><dialog id="form-dialog"><div class="modal-head"><h2 id="form-title"></h2><button class="icon-btn" data-close="form-dialog" aria-label="Fechar"><i data-lucide="x"></i></button></div><form id="entity-form"><div class="form-grid" id="fields"></div><div class="form-actions"><button type="button" class="btn outline" data-close="form-dialog">Cancelar</button><button type="submit" class="btn"><i data-lucide="check"></i>Salvar registro</button></div></form></dialog><dialog id="record-dialog" class="record-dialog"><div class="modal-head"><h2 id="record-title"></h2><button class="icon-btn" data-close="record-dialog" aria-label="Fechar"><i data-lucide="x"></i></button></div><div id="record-body"></div></dialog><dialog id="delete-dialog"><div class="modal-head"><h2>Excluir registro?</h2><button class="icon-btn" data-close="delete-dialog" aria-label="Fechar"><i data-lucide="x"></i></button></div><p>Esta ação não pode ser desfeita. Ao excluir uma consulta, seus procedimentos e prescrições também serão excluídos.</p><div class="form-actions"><button class="btn outline" data-close="delete-dialog">Cancelar</button><button class="btn danger" id="confirm-delete"><i data-lucide="trash-2"></i>Excluir registro</button></div></dialog><div id="toasts" role="status" aria-live="polite"></div><script src="app.js"></script></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clínica A3 — Gestão de Clínica Médica</title>
+  <meta name="description" content="Sistema acadêmico de gestão de clínica médica conectado ao MySQL (Avaliação A3 de Banco de Dados).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+  <!-- Tailwind CSS e ícones Lucide via CDN: sem etapa de build -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="backdrop-glow" aria-hidden="true"></div>
+
+  <!-- ===== Navegação lateral fixa ===== -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#dashboard">
+      <span class="brand-mark"><i data-lucide="sparkle"></i></span>
+      <span>
+        <span class="brand-name">clínica<em>a3</em></span>
+        <span class="brand-caption">Gestão médica</span>
+      </span>
+    </a>
+
+    <p class="nav-label">Menu</p>
+    <nav id="nav" class="nav"></nav>
+
+    <div class="sidebar-bottom">
+      <div class="db-card" id="db-status">
+        <div class="db-card-head">
+          <span class="db-dot"></span>
+          <strong>Verificando conexão…</strong>
+        </div>
+        <p>clinica_medica</p>
+      </div>
+      <div class="profile">
+        <span class="avatar dark">AD</span>
+        <span><strong>Administrador</strong><small>Recepção · A3</small></span>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-scrim" id="scrim"></div>
+
+  <!-- ===== Área principal ===== -->
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-btn mobile-only" id="menu" aria-label="Abrir menu"><i data-lucide="menu"></i></button>
+      <div class="crumb"><span>Clínica</span><i data-lucide="chevron-right"></i><strong id="crumb">Visão geral</strong></div>
+      <div class="topbar-right">
+        <span class="pill-soft" id="today"></span>
+        <button id="refresh" class="icon-btn" title="Recarregar dados do MySQL" aria-label="Recarregar dados"><i data-lucide="refresh-cw"></i></button>
+      </div>
+    </header>
+
+    <main id="main" class="content"></main>
+
+    <footer class="page-footer">
+      <span>© 2026 clínica<em>a3</em> · Sistema Web de Gestão de Clínica Médica</span>
+      <span>Node.js · Express · MySQL (mysql2/promise)</span>
+    </footer>
+  </div>
+
+  <!-- ===== Modal de cadastro/edição ===== -->
+  <dialog id="form-dialog" class="modal">
+    <form id="entity-form" novalidate>
+      <div class="modal-head">
+        <div>
+          <span class="op-tag" id="form-op">INSERT</span>
+          <h2 id="form-title">Novo registro</h2>
+          <p id="form-sub" class="muted"></p>
+        </div>
+        <button type="button" class="icon-btn" data-close="form-dialog" aria-label="Fechar"><i data-lucide="x"></i></button>
+      </div>
+      <div class="form-grid" id="fields"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-close="form-dialog">Cancelar</button>
+        <button type="submit" class="btn dark" id="form-submit"><i data-lucide="check"></i><span>Salvar</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Prontuário da consulta ===== -->
+  <dialog id="record-dialog" class="modal record">
+    <div id="record-body"></div>
+  </dialog>
+
+  <!-- ===== Confirmação de exclusão ===== -->
+  <dialog id="delete-dialog" class="modal small">
+    <div class="delete-icon"><i data-lucide="trash-2"></i></div>
+    <span class="op-tag danger">DELETE</span>
+    <h2 id="delete-title">Excluir registro?</h2>
+    <p id="delete-text" class="muted"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close="delete-dialog">Cancelar</button>
+      <button class="btn danger" id="confirm-delete"><i data-lucide="trash-2"></i>Confirmar exclusão</button>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

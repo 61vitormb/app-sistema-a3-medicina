@@ -14,7 +14,14 @@ api.get('/dashboard', handle('consultas', async (_req, res) => {
   const [rows] = await pool.execute(`SELECT (SELECT COUNT(*) FROM PACIENTE) AS pacientes, (SELECT COUNT(*) FROM MEDICO) AS medicos,
     (SELECT COUNT(*) FROM CONSULTA) AS consultas, (SELECT COUNT(*) FROM CONSULTA WHERE diagnostico IS NULL) AS agendadas,
     (SELECT COUNT(*) FROM CONSULTA WHERE diagnostico IS NOT NULL) AS realizadas,
-    (SELECT COALESCE(SUM(quantidade), 0) FROM CONSULTA_PROCEDIMENTO) AS procedimentos_realizados`);
+    (SELECT COALESCE(SUM(quantidade), 0) FROM CONSULTA_PROCEDIMENTO) AS procedimentos_realizados,
+    (SELECT COUNT(*) FROM CONSULTA_PROCEDIMENTO) AS vinculos,
+    (SELECT COALESCE(SUM(quantidade * valor_cobrado), 0) FROM CONSULTA_PROCEDIMENTO) AS faturamento,
+    (SELECT COUNT(*) FROM PROCEDIMENTO) AS catalogo,
+    (SELECT COUNT(*) FROM ITEM_PRESCRICAO) AS prescricoes,
+    (SELECT COUNT(*) FROM CONSULTA WHERE tipo_consulta = 'PRESENCIAL') AS tipo_presencial,
+    (SELECT COUNT(*) FROM CONSULTA WHERE tipo_consulta = 'TELECONSULTA') AS tipo_teleconsulta,
+    (SELECT COUNT(*) FROM CONSULTA WHERE tipo_consulta = 'DOMICILIAR') AS tipo_domiciliar`);
   res.json(rows[0]);
 }));
 for (const entity of ['pacientes', 'medicos', 'procedimentos', 'consultas']) {
