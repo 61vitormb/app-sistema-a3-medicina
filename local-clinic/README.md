@@ -16,7 +16,7 @@ Os scripts `schema.sql` e `seed.sql` começam com `SET NAMES utf8mb4` para que o
 O aplicativo não cria, modifica nem popula tabelas. `schema.sql` reproduz o DDL enviado, somente como referência. `seed.sql` contém os dados enviados; execute apenas em um banco novo e vazio, após criar as tabelas, uma única vez. Não rode o seed sobre dados reais. IDs 1, 2 e 3 pressupõem tabelas novas.
 
 ## Interface
-O frontend (`public/`) usa Tailwind e Lucide via CDN, fontes Outfit e Instrument Serif, e segue a identidade visual verde-lima/preto. Cada operação mostra um aviso com a operação SQL (INSERT, UPDATE, DELETE) e a tabela afetada; erros do MySQL aparecem em vermelho. O prontuário da consulta tem três blocos: A (dados clínicos), B (CONSULTA_PROCEDIMENTO, chave composta) e C (ITEM_PRESCRICAO, entidade fraca com `numero_sequencial` gerado em transação).
+O frontend (`public/`) usa Tailwind e Lucide via CDN e a fonte Outfit. Cada INSERT, UPDATE ou DELETE mostra um aviso com a operação e a tabela; erros do MySQL aparecem em vermelho. O prontuário da consulta tem três blocos: A (dados clínicos), B (CONSULTA_PROCEDIMENTO) e C (ITEM_PRESCRICAO, com `numero_sequencial` gerado em transação).
 
 ## Operações
 - `/api/pacientes`, `/api/medicos`, `/api/procedimentos`, `/api/consultas`: GET e POST; `/:id`: GET, PUT e DELETE.

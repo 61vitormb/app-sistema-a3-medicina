@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 @theme inline {
   --font-sans: 'Outfit', system-ui, sans-serif;
-  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-display: 'Outfit', system-ui, sans-serif;
   --color-background: var(--background); --color-foreground: var(--foreground);
   --color-card: var(--card); --color-card-foreground: var(--foreground);
   --color-popover: var(--card); --color-popover-foreground: var(--foreground);
@@ -154,31 +154,25 @@ textarea.field-input { height: 85px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 
-/* ===== Tema verde-lima (alinhado ao frontend local em local-clinic/public) ===== */
+/* Tema: mesmo visual do frontend em local-clinic/public */
 .sidebar { top: 16px; bottom: 16px; left: 16px; width: 244px; border: 0; border-radius: 28px; background: var(--card); box-shadow: 0 8px 24px rgba(15,30,20,.05); padding: 22px 16px 16px; }
-.brand-symbol { border-radius: 14px; width: 44px; height: 44px; background: var(--lime); color: var(--foreground); }
+.brand-symbol { border-radius: 12px; width: 40px; height: 40px; background: var(--lime); color: var(--foreground); font-weight: 600; font-size: 14px; }
 .brand-name { font-family: var(--font-sans); letter-spacing: -.02em; }
-.brand-name span { font-family: var(--font-display); font-style: italic; color: var(--green); }
-.nav-label { margin: 34px 10px 10px; letter-spacing: .08em; }
+.sidebar nav { margin-top: 32px; }
 .nav-item { border-radius: 999px; font-size: 14px; font-weight: 500; color: #2b322d; min-height: 48px; }
 .nav-item:hover { background: var(--muted); color: var(--foreground); }
 .nav-item.active { background: var(--foreground); color: #fff; }
 .nav-item.active svg { color: var(--lime); }
-.nav-item.active::after { background: var(--lime); }
-.db-status { border: 0; margin-top: 20px; padding: 16px; border-radius: 22px; background: linear-gradient(140deg, #fdf3cf, #f3e3a6); }
+.nav-item.active::after { display: none; }
+.db-status { border: 0; margin-top: 20px; padding: 14px; border-radius: 16px; background: var(--muted); }
 .db-status p { color: rgba(13,18,15,.65); }
 .profile { border: 0; margin-top: 12px; padding: 8px; border-radius: 16px; background: var(--muted); }
 .avatar { background: var(--mint); color: var(--green); }
 .workspace { margin-left: 276px; }
 .topbar { background: transparent; border: 0; }
-.page-heading h1 { font-size: clamp(34px, 4.5vw, 52px); font-weight: 400; letter-spacing: -.035em; line-height: 1; }
-.welcome { border-radius: 24px; background: linear-gradient(150deg, #bdf3b1, #7fdb93 60%, #59c27d); box-shadow: 0 20px 40px rgba(60,160,90,.2); }
-.welcome::after { background: linear-gradient(90deg, rgba(200,242,128,.95) 0%, rgba(160,230,150,.85) 40%, rgba(90,190,120,.15) 75%); }
-.welcome h2 { font-family: var(--font-display); font-style: italic; font-size: 40px; }
-.eyebrow { color: var(--foreground); }
-.stat-card, .table-wrap, .quick-action { border: 0; border-radius: 22px; box-shadow: 0 1px 2px rgba(15,30,20,.04), 0 8px 24px rgba(15,30,20,.05); }
-.stat-value { font-size: 52px; font-weight: 300; letter-spacing: -.04em; }
-.stat-icon, .stat-icon.blue, .stat-icon.gold, .stat-icon.rose { border-radius: 50%; background: var(--lime); color: var(--foreground); }
+.page-heading h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+.stat-card, .table-wrap, .quick-action { border: 1px solid var(--border); border-radius: 20px; box-shadow: none; }
+.stat-value { font-size: 40px; font-weight: 500; letter-spacing: -.02em; }
 .clinic-table th { background: transparent; }
 .clinic-table td { font-size: 13px; }
 .clinic-table tr:hover td { background: #f4f8ec; }
@@ -189,8 +183,7 @@ textarea.field-input { height: 85px; resize: vertical; }
 .field-input { border-radius: 14px; background: var(--muted); height: 44px; }
 .field-input:focus { border-color: var(--foreground); box-shadow: 0 0 0 4px rgba(200,242,80,.45); background: #fff; }
 .search-field input { border-radius: 999px; background: #fff; border: 0; }
-.record-patient { border-radius: 18px; color: #fff; background: radial-gradient(circle at 85% 10%, rgba(200,242,80,.5), transparent 40%), linear-gradient(140deg, #23573b, var(--green-deep)); }
-.record-patient p { color: rgba(255,255,255,.75); }
+.record-patient { border-radius: 16px; background: var(--muted); }
 .record-form { border-radius: 16px; background: var(--secondary); border-color: #e3f4b4; }
 .demo-pill { border-radius: 999px; }
 @media (max-width: 1200px) { .workspace { margin-left: 250px; } .sidebar { width: 218px; } }

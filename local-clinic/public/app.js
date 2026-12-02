@@ -1,9 +1,7 @@
 'use strict';
-/* =========================================================
-   clínica a3 — Frontend (HTML + CSS + JavaScript puro)
+/* Clínica A3 — frontend em HTML, CSS e JavaScript puro.
    Todas as operações chamam a API REST do Express, que executa
-   SQL puro (mysql2/promise) no banco clinica_medica.
-   ========================================================= */
+   SQL puro (mysql2/promise) no banco clinica_medica. */
 
 // ---------- Utilidades ----------
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -19,9 +17,7 @@ const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.g
 const digits = (v) => String(v || '').replace(/\D/g, '');
 
 const TIPOS = ['PRESENCIAL', 'TELECONSULTA', 'DOMICILIAR'];
-const TIPO_ICON = { PRESENCIAL: 'stethoscope', TELECONSULTA: 'video', DOMICILIAR: 'house' };
 const CATEGORIAS = ['Exame Laboratorial', 'Exame de Imagem', 'Procedimento Clínico'];
-const CAT_CLASS = { 'Exame Laboratorial': 'cat-lab', 'Exame de Imagem': 'cat-img', 'Procedimento Clínico': 'cat-cli' };
 
 // Metadados de cada entidade (nome da tabela real no MySQL, chave, rótulos)
 const ENT = {
@@ -42,11 +38,11 @@ const NAV = [
 ];
 
 const PAGES = {
-  dashboard: { eyebrow: 'Dados em tempo real do banco clinica_medica', title: 'Visão <i>geral</i>', lead: '' },
-  pacientes: { eyebrow: 'Tabela PACIENTE', title: 'Pacien<i>tes</i>', lead: 'Cadastre, pesquise, edite e exclua pacientes. O CPF é único no banco.' },
-  medicos: { eyebrow: 'Tabela MEDICO', title: 'Corpo <i>clínico</i>', lead: 'Médicos da clínica. O CRM é único e não pode se repetir.' },
-  procedimentos: { eyebrow: 'Tabela PROCEDIMENTO', title: 'Catálogo de <i>procedimentos</i>', lead: 'Exames laboratoriais, exames de imagem e procedimentos clínicos.' },
-  consultas: { eyebrow: 'Tabela CONSULTA · INNER JOIN PACIENTE + MEDICO', title: 'Consultas & <i>atendimento</i>', lead: 'Agenda, prontuário, procedimentos vinculados e prescrições.' },
+  dashboard: { title: 'Visão geral', lead: '' },
+  pacientes: { title: 'Pacientes', lead: 'Tabela PACIENTE. O CPF é único.' },
+  medicos: { title: 'Médicos', lead: 'Tabela MEDICO. O CRM é único.' },
+  procedimentos: { title: 'Procedimentos', lead: 'Tabela PROCEDIMENTO.' },
+  consultas: { title: 'Consultas', lead: 'Tabela CONSULTA, com INNER JOIN em PACIENTE e MEDICO.' },
 };
 
 // ---------- Estado da aplicação ----------
@@ -84,10 +80,9 @@ async function api(path, method = 'GET', body) {
 function toast(op, message, isError = false) {
   const el = document.createElement('div');
   el.className = 'toast' + (isError ? ' error' : '');
-  el.innerHTML = `<span class="t-ico">${ic(isError ? 'circle-alert' : 'circle-check')}</span><div><strong>${esc(op)}</strong><p>${esc(message)}</p></div>`;
+  el.innerHTML = `<strong>${esc(op)}</strong><p>${esc(message)}</p>`;
   $('#toasts').append(el);
-  refreshIcons();
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, isError ? 7000 : 4500);
+  setTimeout(() => el.remove(), isError ? 7000 : 4500);
 }
 
 async function checkStatus() {
@@ -102,11 +97,12 @@ async function checkStatus() {
 }
 
 function renderStatus(database, error) {
-  const card = $('#db-status');
-  card.className = 'db-card ' + (state.connected ? 'on' : 'off');
-  card.innerHTML = state.connected
-    ? `<div class="db-card-head"><span class="db-dot"></span><strong>MySQL conectado</strong></div><p>${esc(database || 'clinica_medica')}</p><span class="db-meta">mysql2/promise · pool ativo</span>`
-    : `<div class="db-card-head"><span class="db-dot"></span><strong>MySQL desconectado</strong></div><p>clinica_medica</p><span class="db-meta" title="${esc(error)}">Verifique o serviço e o .env</span>`;
+  const el = $('#db-status');
+  el.className = 'db-status ' + (state.connected ? 'on' : 'off');
+  el.title = error || '';
+  el.innerHTML = state.connected
+    ? `<span>MySQL conectado<small>${esc(database || 'clinica_medica')}</small></span>`
+    : '<span>MySQL desconectado<small>Verifique o serviço e o .env</small></span>';
 }
 
 async function loadAll({ silent = false } = {}) {
@@ -122,25 +118,24 @@ async function loadAll({ silent = false } = {}) {
   } catch (e) {
     state.connected = false;
     renderStatus(null, e.message);
-    if (!silent) toast('ERRO DE CONEXÃO', e.message, true);
+    if (!silent) toast('Erro de conexão', e.message, true);
   }
   state.loading = false;
   render();
 }
 
 // ---------- Componentes de interface ----------
-const badgeTipo = (t) => `<span class="badge ${esc(t)}">${ic(TIPO_ICON[t] || 'circle')}${esc(t)}</span>`;
-const badgeCat = (c) => `<span class="badge ${CAT_CLASS[c] || ''}">${esc(c)}</span>`;
-const statusConsulta = (c) => (c.diagnostico ? '<span class="status done">Realizada</span>' : '<span class="status wait">Agendada</span>');
-const avatarColor = (id) => ['', 'lime', 'sky', 'dark'][Number(id) % 4];
-const person = (name, sub, id = 0) => `<div class="person"><span class="avatar ${avatarColor(id)}">${esc(initials(name))}</span><div><strong>${esc(name)}</strong>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div></div>`;
+const badgeTipo = (t) => `<span class="badge ${esc(t)}">${esc(t)}</span>`;
+const badgeCat = (c) => `<span class="badge">${esc(c)}</span>`;
+const statusConsulta = (c) => (c.diagnostico ? '<span class="status done">Realizada</span>' : '<span class="status">Agendada</span>');
+const person = (name, sub) => `<div class="person"><span class="avatar">${esc(initials(name))}</span><div><strong>${esc(name)}</strong>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div></div>`;
 
 function rowActions(entity, row, { open = false } = {}) {
   const id = row[ENT[entity].pk];
   return `<div class="actions">
-    ${open ? `<button class="icon-btn sm open" data-record="${id}" title="Abrir prontuário/detalhes" aria-label="Abrir prontuário da consulta ${id}">${ic('clipboard-list')}</button>` : ''}
-    <button class="icon-btn sm edit" data-edit="${entity}" data-id="${id}" title="Editar (UPDATE)" aria-label="Editar ${ENT[entity].one} ${id}">${ic('pencil')}</button>
-    <button class="icon-btn sm del" data-delete="${entity}" data-id="${id}" title="Excluir (DELETE)" aria-label="Excluir ${ENT[entity].one} ${id}">${ic('trash-2')}</button>
+    ${open ? `<button class="icon-btn sm open" data-record="${id}" title="Abrir prontuário" aria-label="Abrir prontuário da consulta ${id}">${ic('clipboard-list')}</button>` : ''}
+    <button class="icon-btn sm" data-edit="${entity}" data-id="${id}" title="Editar" aria-label="Editar ${ENT[entity].one} ${id}">${ic('pencil')}</button>
+    <button class="icon-btn sm del" data-delete="${entity}" data-id="${id}" title="Excluir" aria-label="Excluir ${ENT[entity].one} ${id}">${ic('trash-2')}</button>
   </div>`;
 }
 
@@ -148,129 +143,89 @@ function tableShell(headers, rowsHtml, count, emptyText, cls = '') {
   return `<div class="card table-card"><div class="table-scroll"><table class="grid ${cls}">
     <thead><tr>${headers.map((h) => `<th${h === 'Ações' ? ' style="text-align:right"' : ''}>${h}</th>`).join('')}</tr></thead>
     <tbody>${rowsHtml}</tbody></table>
-    ${count ? '' : `<div class="empty">${ic('search-x')}<p>${esc(emptyText)}</p></div>`}
-    </div><div class="table-foot"><span>${count} registro(s) retornado(s) pelo SELECT</span><span>clinica_medica</span></div></div>`;
+    ${count ? '' : `<div class="empty">${esc(emptyText)}</div>`}
+    </div><div class="table-foot">${count} ${count === 1 ? 'registro' : 'registros'}</div></div>`;
 }
 
 function pageHead(view, extra = '') {
   const p = PAGES[view];
   return `<section class="page-head">
     <div>
-      <span class="eyebrow">${ic('database')}${esc(p.eyebrow)}</span>
       <h1 class="page-title">${p.title}</h1>
       ${p.lead ? `<p class="lead">${esc(p.lead)}</p>` : ''}
     </div>
-    <div class="head-actions">${extra}</div>
+    <div>${extra}</div>
   </section>`;
 }
 
-const newButton = (entity, label) => `<button class="btn dark" data-new="${entity}"><span class="plus">${ic('plus')}</span>${label}</button>`;
+const newButton = (entity, label) => `<button class="btn dark" data-new="${entity}">${ic('plus')}${label}</button>`;
 
 // ---------- Renderização principal ----------
 function render() {
   $('#nav').innerHTML = NAV.map((n) => {
     const count = n.view === 'dashboard' ? '' : `<span class="nav-count">${state.data[n.view]?.length ?? ''}</span>`;
-    return `<a href="#${n.view}" class="nav-item ${state.view === n.view ? 'active' : ''}"><span class="nav-ico">${ic(n.icon)}</span>${n.label}${count}</a>`;
+    return `<a href="#${n.view}" class="nav-item ${state.view === n.view ? 'active' : ''}">${ic(n.icon)}${n.label}${count}</a>`;
   }).join('');
   const current = NAV.find((n) => n.view === state.view);
   $('#crumb').textContent = current.label;
-  document.title = `${current.label} · clínica a3`;
+  document.title = `${current.label} · Clínica A3`;
 
   const main = $('#main');
-  if (state.loading) {
-    main.innerHTML = `${pageHead(state.view)}<div class="stats">${'<div class="skeleton"></div>'.repeat(4)}</div><div class="skeleton" style="height:260px"></div>`;
-  } else if (state.view === 'dashboard') {
-    main.innerHTML = renderDashboard();
-  } else {
-    main.innerHTML = renderListPage(state.view);
-  }
+  if (state.loading) main.innerHTML = `${pageHead(state.view)}<div class="loading">Carregando…</div>`;
+  else if (state.view === 'dashboard') main.innerHTML = renderDashboard();
+  else main.innerHTML = renderListPage(state.view);
   refreshIcons();
 }
 
 // ---------- Dashboard ----------
 function renderDashboard() {
   const t = state.totals;
-  const { pacientes, medicos, consultas } = state.data;
-  const hoje = todayISO();
-  const proximas = consultas
-    .filter((c) => c.data_consulta >= hoje)
-    .sort((a, b) => (a.data_consulta + a.horario).localeCompare(b.data_consulta + b.horario));
-  const proxima = proximas[0];
-  const pacientesAtendidos = new Set(consultas.map((c) => c.PACIENTE_codigo_paciente)).size;
-  const medicosAtivos = new Set(consultas.map((c) => c.MEDICO_codigo_medico)).size;
-  const especialidades = new Set(medicos.map((m) => m.especialidade_principal)).size;
-  const pct = (a, b) => (b ? Math.min(86, Math.max(6, Math.round((a / b) * 86))) : 6);
+  const consultas = state.data.consultas;
 
-  const insight = proxima
-    ? `Próxima consulta: <b>${esc(proxima.nome_paciente.split(' ')[0])}</b> com ${esc(proxima.nome_medico)} em <b>${fmtDate(proxima.data_consulta)} às ${fmtTime(proxima.horario)}</b>`
-    : `<b>${pad(t.agendadas)} consultas</b> aguardam diagnóstico e <b>${pad(t.realizadas)}</b> já foram realizadas`;
-
-  const stat = (icon, label, value, left, right, fill, sup = '') => `
-    <article class="card stat">
-      <div class="card-head"><h3 class="card-title">${ic(icon)}${label}</h3><a class="card-link" href="#${label === 'Procedimentos realizados' ? 'procedimentos' : label.toLowerCase().split(' ')[0]}">${ic('arrow-up-right')}</a></div>
-      <div class="stat-value">${value}${sup ? `<sup>${sup}</sup>` : ''}</div>
-      <div class="stat-split"><div><b>${left[0]}</b><span>${left[1]}</span></div><div><b>${right[0]}</b><span>${right[1]}</span></div></div>
-      <div class="meter"><span class="seg-lime" style="width:${fill}%"></span><span class="seg-ink"></span><span class="seg-rest"></span></div>
+  const stat = (label, value, left, right) => `
+    <article class="card">
+      <div class="stat-label">${label}</div>
+      <div class="stat-value">${value}</div>
+      <div class="stat-split"><span>${left[1]} <b>${left[0]}</b></span><span>${right[1]} <b>${right[0]}</b></span></div>
     </article>`;
 
   const porTipo = TIPOS.map((tipo) => ({ tipo, n: Number(t['tipo_' + tipo.toLowerCase()] || 0) }));
   const maxTipo = Math.max(1, ...porTipo.map((x) => x.n));
-  const ultimas = consultas.slice(0, 6);
+  const recentes = consultas.slice(0, 6);
 
   return `
-  <section class="dash-top">
-    ${pageHead('dashboard', `${newButton('consultas', 'Nova consulta')}`)}
-    <div class="insight-stack">
-      <div class="insight ghost two"></div>
-      <div class="insight ghost"></div>
-      <div class="insight">
-        <span class="insight-tag">${ic('zap')}Agenda da clínica</span>
-        <span class="arrow">${ic('arrow-up-right')}</span>
-        <h3>${insight}</h3>
-      </div>
-    </div>
-  </section>
+  ${pageHead('dashboard', newButton('consultas', 'Nova consulta'))}
 
   <section class="stats">
-    ${stat('users', 'Pacientes', pad(t.pacientes), [pad(pacientesAtendidos), 'Com consultas'], [pad(Math.max(0, t.pacientes - pacientesAtendidos)), 'Sem consultas'], pct(pacientesAtendidos, t.pacientes))}
-    ${stat('stethoscope', 'Médicos', pad(t.medicos), [pad(especialidades), 'Especialidades'], [pad(medicosAtivos), 'Com agenda'], pct(medicosAtivos, t.medicos))}
-    ${stat('calendar-heart', 'Consultas', pad(t.consultas), [pad(t.agendadas), 'Agendadas'], [pad(t.realizadas), 'Realizadas'], pct(t.realizadas, t.consultas))}
-    ${stat('flask-conical', 'Procedimentos realizados', pad(t.procedimentos_realizados), [pad(t.catalogo), 'No catálogo'], [pad(t.prescricoes), 'Prescrições'], pct(t.vinculos, Math.max(t.vinculos, t.consultas)))}
+    ${stat('Pacientes', t.pacientes ?? 0, [new Set(consultas.map((c) => c.PACIENTE_codigo_paciente)).size, 'Com consultas'], [Math.max(0, (t.pacientes ?? 0) - new Set(consultas.map((c) => c.PACIENTE_codigo_paciente)).size), 'Sem consultas'])}
+    ${stat('Médicos', t.medicos ?? 0, [new Set(state.data.medicos.map((m) => m.especialidade_principal)).size, 'Especialidades'], [new Set(consultas.map((c) => c.MEDICO_codigo_medico)).size, 'Com consultas'])}
+    ${stat('Consultas', t.consultas ?? 0, [t.agendadas ?? 0, 'Agendadas'], [t.realizadas ?? 0, 'Realizadas'])}
+    ${stat('Procedimentos realizados', t.procedimentos_realizados ?? 0, [t.catalogo ?? 0, 'No catálogo'], [t.prescricoes ?? 0, 'Prescrições'])}
   </section>
 
   <section class="dash-grid">
     <div class="card">
       <div class="card-head">
-        <h3 class="card-title">${ic('calendar-clock')}Próximas e últimas consultas</h3>
-        <a href="#consultas" class="btn ghost sm">Ver todas ${ic('arrow-right')}</a>
+        <h3 class="card-title">Consultas recentes</h3>
+        <a href="#consultas" class="btn ghost sm">Ver todas</a>
       </div>
       <div class="table-scroll"><table class="grid compact">
-        <thead><tr><th>Paciente</th><th>Data e horário</th><th>Médico</th><th>Tipo</th><th>Situação</th><th></th></tr></thead>
-        <tbody>${ultimas.map((c) => `<tr>
-          <td>${person(c.nome_paciente, 'Consulta #' + c.codigo_consulta, c.PACIENTE_codigo_paciente)}</td>
-          <td class="num">${fmtDate(c.data_consulta)}<span class="sub">${fmtTime(c.horario)}</span></td>
+        <thead><tr><th>Paciente</th><th>Data</th><th>Médico</th><th>Tipo</th><th>Situação</th><th></th></tr></thead>
+        <tbody>${recentes.map((c) => `<tr>
+          <td>${person(c.nome_paciente, 'Consulta #' + c.codigo_consulta)}</td>
+          <td class="nowrap">${fmtDate(c.data_consulta)}<span class="sub">${fmtTime(c.horario)}</span></td>
           <td>${esc(c.nome_medico)}<span class="sub">${esc(c.especialidade_principal)}</span></td>
           <td>${badgeTipo(c.tipo_consulta)}</td>
           <td>${statusConsulta(c)}</td>
-          <td><div class="actions"><button class="icon-btn sm open" data-record="${c.codigo_consulta}" aria-label="Abrir prontuário">${ic('arrow-up-right')}</button></div></td>
+          <td><div class="actions"><button class="icon-btn sm open" data-record="${c.codigo_consulta}" title="Abrir prontuário" aria-label="Abrir prontuário">${ic('clipboard-list')}</button></div></td>
         </tr>`).join('')}</tbody>
-      </table>${ultimas.length ? '' : `<div class="empty">${ic('calendar-x')}<p>${state.connected ? 'Nenhuma consulta cadastrada.' : 'Conecte ao MySQL para ver as consultas.'}</p></div>`}</div>
+      </table>${recentes.length ? '' : `<div class="empty">${state.connected ? 'Nenhuma consulta cadastrada.' : 'Sem conexão com o MySQL.'}</div>`}</div>
     </div>
 
-    <div class="side-stack">
-      <div class="card">
-        <div class="card-head"><h3 class="card-title">${ic('chart-no-axes-column')}Consultas por tipo</h3></div>
-        ${porTipo.map((x) => `<div class="type-row"><span>${x.tipo.charAt(0) + x.tipo.slice(1).toLowerCase()}</span><span class="bar"><i class="${x.tipo}" style="width:${(x.n / maxTipo) * 100}%"></i></span><b>${x.n}</b></div>`).join('')}
-        <div class="revenue"><span class="muted">Faturado em procedimentos</span><b>${money(t.faturamento)}</b></div>
-      </div>
-      <div class="card quick">
-        <div class="card-head"><h3 class="card-title">${ic('sparkles')}Acesso rápido</h3></div>
-        <p>Operações de INSERT direto no MySQL.</p>
-        <div class="quick-list">
-          ${[['pacientes', 'Cadastrar paciente', 'user-plus'], ['medicos', 'Cadastrar médico', 'stethoscope'], ['procedimentos', 'Novo procedimento', 'flask-conical'], ['consultas', 'Agendar consulta', 'calendar-plus']]
-            .map(([e, label, i]) => `<button class="quick-item" data-new="${e}"><span class="qi">${ic(i)}</span>${label}${ic('arrow-right')}</button>`).join('')}
-        </div>
-      </div>
+    <div class="card">
+      <div class="card-head"><h3 class="card-title">Consultas por tipo</h3></div>
+      ${porTipo.map((x) => `<div class="type-row"><span>${x.tipo.charAt(0) + x.tipo.slice(1).toLowerCase()}</span><span class="bar"><i class="${x.tipo}" style="width:${(x.n / maxTipo) * 100}%"></i></span><b>${x.n}</b></div>`).join('')}
+      <div class="revenue"><span class="muted">Total cobrado em procedimentos</span><b>${money(t.faturamento)}</b></div>
     </div>
   </section>`;
 }
@@ -293,10 +248,10 @@ function filteredRows(entity) {
 
 function renderListPage(entity) {
   const placeholder = {
-    pacientes: 'Buscar paciente por nome ou CPF…',
-    medicos: 'Buscar por nome, CRM ou especialidade…',
-    procedimentos: 'Buscar procedimento…',
-    consultas: 'Buscar por paciente, médico, motivo ou diagnóstico…',
+    pacientes: 'Buscar por nome ou CPF',
+    medicos: 'Buscar por nome, CRM ou especialidade',
+    procedimentos: 'Buscar procedimento',
+    consultas: 'Buscar por paciente, médico, motivo ou diagnóstico',
   }[entity];
 
   let filters = '';
@@ -310,7 +265,7 @@ function renderListPage(entity) {
 
   return `${pageHead(entity, newButton(entity, entity === 'consultas' ? 'Nova consulta' : `Novo ${ENT[entity].one}`))}
     <div class="toolbar">
-      <label class="search">${ic('search')}<input id="search" placeholder="${placeholder}" value="${esc(state.search)}" autocomplete="off" aria-label="${placeholder}"><span class="kbd">tempo real</span></label>
+      <label class="search">${ic('search')}<input id="search" placeholder="${placeholder}" value="${esc(state.search)}" autocomplete="off" aria-label="${placeholder}"></label>
       ${filters}
     </div>
     <div id="list">${renderTable(entity)}</div>`;
@@ -393,7 +348,7 @@ function formFields(entity) {
   ];
 }
 
-function fieldHtml(f, value, { disabled = false, compact = false } = {}) {
+function fieldHtml(f, value, { disabled = false } = {}) {
   const v = value ?? '';
   const common = `name="${f.key}" id="f-${f.key}" class="input" ${f.optional ? '' : 'required'} ${disabled ? 'disabled' : ''} ${f.max ? `maxlength="${f.max}"` : ''} ${f.mask ? `data-mask="${f.mask}"` : ''}`;
   let control;
@@ -406,22 +361,19 @@ function fieldHtml(f, value, { disabled = false, compact = false } = {}) {
     control = `<input ${common} type="${f.type}" ${extra} ${f.list ? `list="${f.list}"` : ''} placeholder="${esc(f.placeholder || '')}" value="${esc(f.type === 'time' ? fmtTime(v) : v)}">`;
   }
   return `<label class="field ${f.full ? 'full' : ''} ${f.grow ? 'grow' : ''}" for="f-${f.key}">
-    <span class="field-label">${esc(f.label)}${f.optional ? '<small>Opcional · vazio = NULL</small>' : compact ? '' : '<small>*</small>'}</span>${control}</label>`;
+    <span class="field-label">${esc(f.label)}${f.optional ? '<small>opcional</small>' : ''}</span>${control}</label>`;
 }
 
 function openForm(entity, row = null) {
-  if (state.connected === false) return toast('SEM CONEXÃO', 'Conecte ao MySQL antes de alterar registros.', true);
+  if (state.connected === false) return toast('Sem conexão', 'Conecte ao MySQL antes de alterar registros.', true);
   if (entity === 'consultas' && (!state.data.pacientes.length || !state.data.medicos.length)) {
-    return toast('CONSULTA', 'Cadastre ao menos um paciente e um médico antes de agendar uma consulta.', true);
+    return toast('Consulta', 'Cadastre ao menos um paciente e um médico antes de agendar uma consulta.', true);
   }
   state.form = { entity, row };
   const isEdit = Boolean(row);
-  const op = $('#form-op');
-  op.textContent = isEdit ? 'UPDATE' : 'INSERT';
-  op.className = 'op-tag' + (isEdit ? ' update' : '');
   $('#form-title').textContent = (isEdit ? 'Editar ' : entity === 'consultas' ? 'Nova ' : 'Novo ') + ENT[entity].one;
-  $('#form-sub').textContent = isEdit ? `${ENT[entity].table} · ${ENT[entity].pk} = ${row[ENT[entity].pk]}` : `Será inserido na tabela ${ENT[entity].table}`;
-  $('#form-submit span').textContent = isEdit ? 'Salvar alterações' : 'Cadastrar';
+  $('#form-sub').textContent = isEdit ? `UPDATE em ${ENT[entity].table} onde ${ENT[entity].pk} = ${row[ENT[entity].pk]}` : `INSERT em ${ENT[entity].table}`;
+  $('#form-submit span').textContent = 'Salvar';
   const defaults = entity === 'consultas' && !isEdit ? { data_consulta: todayISO(), tipo_consulta: 'PRESENCIAL' } : {};
   const especialidades = [...new Set(state.data.medicos.map((m) => m.especialidade_principal))];
   $('#fields').innerHTML = formFields(entity).map((f) => fieldHtml(f, row ? row[f.key] : defaults[f.key])).join('')
@@ -449,7 +401,7 @@ async function submitForm(e) {
   if (!state.form) return;
   const { entity, row } = state.form;
   const { values, valid } = readForm(e.target);
-  if (!valid) return toast('VALIDAÇÃO', 'Preencha os campos obrigatórios destacados.', true);
+  if (!valid) return toast('Campos obrigatórios', 'Preencha os campos destacados.', true);
   const op = row ? 'UPDATE' : 'INSERT';
   const path = '/' + entity + (row ? '/' + row[ENT[entity].pk] : '');
   try {
@@ -460,13 +412,13 @@ async function submitForm(e) {
     await loadAll({ silent: true });
     if (state.record && entity === 'consultas') await refreshRecord();
   } catch (err) {
-    toast(`ERRO MySQL · ${op} ${ENT[entity].table}`, err.message, true);
+    toast(`Erro · ${op} ${ENT[entity].table}`, err.message, true);
   }
 }
 
 // ---------- Exclusão (DELETE) ----------
 function askDelete(entity, row) {
-  if (state.connected === false) return toast('SEM CONEXÃO', 'Conecte ao MySQL antes de excluir registros.', true);
+  if (state.connected === false) return toast('Sem conexão', 'Conecte ao MySQL antes de excluir registros.', true);
   state.deleting = { entity, row };
   const id = row[ENT[entity].pk];
   const c = state.record?.id;
@@ -499,7 +451,7 @@ async function confirmDelete() {
     if (state.record && (entity === 'vinculos' || entity === 'prescricoes')) await refreshRecord();
   } catch (err) {
     $('#delete-dialog').close();
-    toast(`ERRO MySQL · DELETE ${ENT[entity].table}`, err.message, true);
+    toast(`Erro · DELETE ${ENT[entity].table}`, err.message, true);
   }
 }
 
@@ -512,7 +464,7 @@ async function openRecord(id) {
     $('#record-dialog').scrollTop = 0;
   } catch (err) {
     state.record = null;
-    toast('ERRO MySQL · SELECT CONSULTA', err.message, true);
+    toast('Erro · SELECT CONSULTA', err.message, true);
   }
 }
 
@@ -529,7 +481,6 @@ function renderRecord() {
   const dlg = $('#record-dialog');
   const scroll = dlg.scrollTop;
   const { id, consulta: c, vinculos, prescricoes, editProc, editRx } = state.record;
-  const firstName = c.nome_paciente.split(' ');
   const proc = editProc ? vinculos.find((v) => v.PROCEDIMENTO_codigo_procedimento === editProc) : null;
   const rx = editRx ? prescricoes.find((p) => p.numero_sequencial === editRx) : null;
   const linked = new Set(vinculos.map((v) => v.PROCEDIMENTO_codigo_procedimento));
@@ -538,109 +489,99 @@ function renderRecord() {
 
   const procForm = `
     <form class="inline-form proc ${proc ? 'editing' : ''}" id="proc-form" novalidate>
-      <div class="form-mode">${proc ? `<span class="op-tag update">UPDATE</span>Editando vínculo <span class="key-chip">Consulta #${id} + Proc #<b>${proc.PROCEDIMENTO_codigo_procedimento}</b></span>` : '<span class="op-tag">INSERT</span>Vincular procedimento do catálogo a esta consulta'}</div>
-      ${fieldHtml(F('PROCEDIMENTO_codigo_procedimento', 'Procedimento', 'select', { options: state.data.procedimentos.map((p) => [p.codigo_procedimento, `#${p.codigo_procedimento} · ${p.nome}${!proc && linked.has(p.codigo_procedimento) ? ' (já vinculado)' : ''}`]) }), proc?.PROCEDIMENTO_codigo_procedimento, { disabled: Boolean(proc), compact: true })}
-      ${fieldHtml(F('data_realizacao', 'Data de realização', 'date'), proc ? proc.data_realizacao : c.data_consulta, { compact: true })}
-      ${fieldHtml(F('quantidade', 'Qtd.', 'number', { min: 1, step: 1 }), proc ? proc.quantidade : 1, { compact: true })}
-      ${fieldHtml(F('valor_cobrado', 'Valor unit. (R$)', 'number', { min: 0, step: '0.01', placeholder: '0,00' }), proc?.valor_cobrado, { compact: true })}
-      ${fieldHtml(F('resultado', 'Resultado', 'text', { max: 500, optional: true, grow: true, placeholder: 'Opcional' }), proc?.resultado, { compact: true })}
+      <div class="form-mode">${proc ? `Editando Consulta #${id} + Proc #${proc.PROCEDIMENTO_codigo_procedimento}` : 'Vincular procedimento'}</div>
+      ${fieldHtml(F('PROCEDIMENTO_codigo_procedimento', 'Procedimento', 'select', { options: state.data.procedimentos.map((p) => [p.codigo_procedimento, `#${p.codigo_procedimento} ${p.nome}${!proc && linked.has(p.codigo_procedimento) ? ' (já vinculado)' : ''}`]) }), proc?.PROCEDIMENTO_codigo_procedimento, { disabled: Boolean(proc) })}
+      ${fieldHtml(F('data_realizacao', 'Data de realização', 'date'), proc ? proc.data_realizacao : c.data_consulta)}
+      ${fieldHtml(F('quantidade', 'Qtd.', 'number', { min: 1, step: 1 }), proc ? proc.quantidade : 1)}
+      ${fieldHtml(F('valor_cobrado', 'Valor unit. (R$)', 'number', { min: 0, step: '0.01' }), proc?.valor_cobrado)}
+      ${fieldHtml(F('resultado', 'Resultado', 'text', { max: 500, optional: true }), proc?.resultado)}
       <div class="inline-actions">
-        ${proc ? `<button type="button" class="icon-btn" data-cancel="proc" title="Cancelar edição" aria-label="Cancelar edição">${ic('x')}</button>` : ''}
-        <button class="btn ${proc ? 'dark' : 'lime'}" type="submit">${ic(proc ? 'check' : 'link')}${proc ? 'Salvar' : 'Vincular'}</button>
+        ${proc ? `<button type="button" class="btn ghost" data-cancel="proc">Cancelar</button>` : ''}
+        <button class="btn ${proc ? 'dark' : 'lime'}" type="submit">${proc ? 'Salvar' : 'Vincular'}</button>
       </div>
     </form>`;
 
   const rxForm = `
     <form class="inline-form rx ${rx ? 'editing' : ''}" id="rx-form" novalidate>
-      <div class="form-mode">${rx ? `<span class="op-tag update">UPDATE</span>Editando <span class="key-chip">Consulta #${id} - Item #<b>${rx.numero_sequencial}</b></span>` : `<span class="op-tag">INSERT</span>Adicionar medicamento · o banco gerará o <span class="seq-preview">${ic('hash')}numero_sequencial = ${nextSeq}</span>`}</div>
-      ${fieldHtml(F('nome_medicamento', 'Medicamento', 'text', { max: 120, placeholder: 'Ex.: Dipirona' }), rx?.nome_medicamento, { compact: true })}
-      ${fieldHtml(F('dosagem', 'Dosagem', 'text', { max: 50, placeholder: '500 mg' }), rx?.dosagem, { compact: true })}
-      ${fieldHtml(F('frequencia', 'Frequência', 'text', { max: 80, placeholder: '1 comprimido a cada 8h' }), rx?.frequencia, { compact: true })}
-      ${fieldHtml(F('duracao_tratamento', 'Duração', 'text', { max: 50, placeholder: '7 dias' }), rx?.duracao_tratamento, { compact: true })}
+      <div class="form-mode">${rx ? `Editando Consulta #${id} - Item #${rx.numero_sequencial}` : `Adicionar medicamento <span class="muted">(será o item #${nextSeq})</span>`}</div>
+      ${fieldHtml(F('nome_medicamento', 'Medicamento', 'text', { max: 120 }), rx?.nome_medicamento)}
+      ${fieldHtml(F('dosagem', 'Dosagem', 'text', { max: 50 }), rx?.dosagem)}
+      ${fieldHtml(F('frequencia', 'Frequência', 'text', { max: 80 }), rx?.frequencia)}
+      ${fieldHtml(F('duracao_tratamento', 'Duração', 'text', { max: 50 }), rx?.duracao_tratamento)}
       <div class="inline-actions">
-        ${rx ? `<button type="button" class="icon-btn" data-cancel="rx" title="Cancelar edição" aria-label="Cancelar edição">${ic('x')}</button>` : ''}
-        <button class="btn ${rx ? 'dark' : 'lime'}" type="submit">${ic(rx ? 'check' : 'plus')}${rx ? 'Salvar' : 'Adicionar'}</button>
+        ${rx ? `<button type="button" class="btn ghost" data-cancel="rx">Cancelar</button>` : ''}
+        <button class="btn ${rx ? 'dark' : 'lime'}" type="submit">${rx ? 'Salvar' : 'Adicionar'}</button>
       </div>
     </form>`;
 
   $('#record-body').innerHTML = `
-    <header class="record-hero">
-      <div class="top">
-        <span class="kicker">${ic('clipboard-list')}Prontuário · Consulta #${id}</span>
-        <button class="icon-btn" data-close="record-dialog" aria-label="Fechar prontuário">${ic('x')}</button>
+    <header class="record-head">
+      <div>
+        <span class="kicker">Prontuário · Consulta #${id}</span>
+        <h2>${esc(c.nome_paciente)}</h2>
+        <div class="meta">${fmtDate(c.data_consulta)} às ${fmtTime(c.horario)} · ${esc(c.nome_medico)} ${badgeTipo(c.tipo_consulta)}</div>
       </div>
-      <h2>${esc(firstName[0])} <i>${esc(firstName.slice(1).join(' '))}</i></h2>
-      <div class="hero-chips">
-        <span class="hero-chip key">${ic('key-round')}codigo_consulta = ${id}</span>
-        <span class="hero-chip">${ic('calendar')}${fmtDate(c.data_consulta)}</span>
-        <span class="hero-chip">${ic('clock')}${fmtTime(c.horario)}</span>
-        <span class="hero-chip">${ic(TIPO_ICON[c.tipo_consulta])}${esc(c.tipo_consulta)}</span>
-        <span class="hero-chip">${ic('stethoscope')}${esc(c.nome_medico)}</span>
-      </div>
+      <button class="icon-btn" data-close="record-dialog" aria-label="Fechar prontuário">${ic('x')}</button>
     </header>
 
     <div class="record-body">
-      <!-- Bloco A -->
       <section class="card">
         <div class="block-head">
-          <div class="block-title"><span class="block-letter">A</span><div><h3>Dados clínicos da consulta</h3><p>Tabela CONSULTA · diagnóstico e observações são opcionais (NULL)</p></div></div>
+          <div class="block-title"><span class="block-letter">A</span><div><h3>Dados clínicos</h3><p>Tabela CONSULTA</p></div></div>
           ${statusConsulta(c)}
         </div>
         <div class="facts">
-          <div class="fact"><span>Paciente</span><b>${esc(c.nome_paciente)}</b><span class="sub" style="text-transform:none;letter-spacing:0">${esc(c.cpf_paciente)}</span></div>
-          <div class="fact"><span>Médico</span><b>${esc(c.nome_medico)}</b><span class="sub" style="text-transform:none;letter-spacing:0">${esc(c.especialidade_principal)}</span></div>
-          <div class="fact"><span>Data · horário</span><b>${fmtDate(c.data_consulta)} · ${fmtTime(c.horario)}</b></div>
-          <div class="fact"><span>Tipo</span><b>${badgeTipo(c.tipo_consulta)}</b></div>
-          <div class="fact wide" style="grid-column:1/-1"><span>Motivo</span><b>${esc(c.motivo)}</b></div>
+          <div class="fact"><span>Paciente</span><b>${esc(c.nome_paciente)}</b><span class="sub">${esc(c.cpf_paciente)}</span></div>
+          <div class="fact"><span>Médico</span><b>${esc(c.nome_medico)}</b><span class="sub">${esc(c.especialidade_principal)}</span></div>
+          <div class="fact"><span>Data e horário</span><b>${fmtDate(c.data_consulta)} às ${fmtTime(c.horario)}</b></div>
+          <div class="fact"><span>Tipo</span><b>${esc(c.tipo_consulta)}</b></div>
+          <div class="fact wide"><span>Motivo</span><b>${esc(c.motivo)}</b></div>
         </div>
         <form id="clinical-form" novalidate>
           <div class="form-grid">
-            ${fieldHtml(F('diagnostico', 'Diagnóstico', 'textarea', { max: 500, optional: true, placeholder: 'Preencha após o atendimento' }), c.diagnostico)}
-            ${fieldHtml(F('observacoes_clinicas', 'Observações clínicas', 'textarea', { max: 500, optional: true, placeholder: 'Condutas, orientações, retorno…' }), c.observacoes_clinicas)}
+            ${fieldHtml(F('diagnostico', 'Diagnóstico', 'textarea', { max: 500, optional: true }), c.diagnostico)}
+            ${fieldHtml(F('observacoes_clinicas', 'Observações clínicas', 'textarea', { max: 500, optional: true }), c.observacoes_clinicas)}
           </div>
-          <div class="modal-actions" style="margin-top:14px"><button class="btn dark" type="submit">${ic('save')}Salvar dados clínicos<span class="op-tag" style="margin-left:4px">UPDATE</span></button></div>
+          <div class="modal-actions" style="margin-top:12px"><button class="btn dark" type="submit">Salvar dados clínicos</button></div>
         </form>
       </section>
 
-      <!-- Bloco B -->
       <section class="card">
         <div class="block-head">
-          <div class="block-title"><span class="block-letter">B</span><div><h3>Procedimentos da consulta</h3><p>Entidade associativa CONSULTA_PROCEDIMENTO (N:N)</p></div></div>
-          <span class="pk-note">${ic('key-round')}PK composta (CONSULTA_codigo_consulta, PROCEDIMENTO_codigo_procedimento)</span>
+          <div class="block-title"><span class="block-letter">B</span><div><h3>Procedimentos da consulta</h3><p>Entidade associativa CONSULTA_PROCEDIMENTO</p></div></div>
+          <span class="pk-note">PK: <code>(CONSULTA_codigo_consulta, PROCEDIMENTO_codigo_procedimento)</code></span>
         </div>
         ${procForm}
         <div class="table-scroll"><table class="grid">
-          <thead><tr><th>Chave composta</th><th>Procedimento</th><th>Realização</th><th>Qtd.</th><th>Valor unit.</th><th>Valor total</th><th>Resultado</th><th style="text-align:right">Ações</th></tr></thead>
+          <thead><tr><th>Chave</th><th>Procedimento</th><th>Realização</th><th>Qtd.</th><th>Valor unit.</th><th>Total</th><th>Resultado</th><th style="text-align:right">Ações</th></tr></thead>
           <tbody>${vinculos.map((v) => `<tr>
-            <td><span class="key-chip">Consulta #${id} + Proc #<b>${v.PROCEDIMENTO_codigo_procedimento}</b></span></td>
-            <td><strong style="font-weight:500">${esc(v.nome)}</strong><span class="sub">${esc(v.categoria)}</span></td>
-            <td class="num">${fmtDate(v.data_realizacao)}</td>
-            <td class="num">${v.quantidade}</td>
-            <td class="num">${money(v.valor_cobrado)}</td>
-            <td class="num"><b style="font-weight:600">${money(v.valor_total)}</b></td>
-            <td>${v.resultado ? `<span class="clip" style="max-width:200px" title="${esc(v.resultado)}">${esc(v.resultado)}</span>` : '<span class="status wait">Pendente</span>'}</td>
+            <td class="key">Consulta #${id} + Proc #${v.PROCEDIMENTO_codigo_procedimento}</td>
+            <td>${esc(v.nome)}<span class="sub">${esc(v.categoria)}</span></td>
+            <td class="nowrap">${fmtDate(v.data_realizacao)}</td>
+            <td>${v.quantidade}</td>
+            <td class="nowrap">${money(v.valor_cobrado)}</td>
+            <td class="nowrap">${money(v.valor_total)}</td>
+            <td>${v.resultado ? `<span class="clip" style="max-width:200px" title="${esc(v.resultado)}">${esc(v.resultado)}</span>` : '<span class="muted">—</span>'}</td>
             <td>${rowActions('vinculos', v)}</td></tr>`).join('')}</tbody>
-        </table>${vinculos.length ? `<div class="total-line"><span class="muted">Total da consulta</span><b>${money(totalProc)}</b></div>` : `<div class="empty">${ic('flask-conical')}<p>Nenhum procedimento vinculado a esta consulta.</p></div>`}</div>
+        </table>${vinculos.length ? `<div class="total-line"><span class="muted">Total da consulta</span><b>${money(totalProc)}</b></div>` : '<div class="empty">Nenhum procedimento vinculado.</div>'}</div>
       </section>
 
-      <!-- Bloco C -->
       <section class="card">
         <div class="block-head">
-          <div class="block-title"><span class="block-letter">C</span><div><h3>Prescrição médica</h3><p>Entidade fraca ITEM_PRESCRICAO · depende da CONSULTA</p></div></div>
-          <span class="pk-note">${ic('key-round')}PK composta (numero_sequencial, CONSULTA_codigo_consulta)</span>
+          <div class="block-title"><span class="block-letter">C</span><div><h3>Prescrição médica</h3><p>Entidade fraca ITEM_PRESCRICAO</p></div></div>
+          <span class="pk-note">PK: <code>(numero_sequencial, CONSULTA_codigo_consulta)</code></span>
         </div>
         ${rxForm}
         <div class="table-scroll"><table class="grid">
-          <thead><tr><th>Seq.</th><th>Chave composta</th><th>Medicamento</th><th>Dosagem</th><th>Frequência</th><th>Duração</th><th style="text-align:right">Ações</th></tr></thead>
+          <thead><tr><th>Chave</th><th>Medicamento</th><th>Dosagem</th><th>Frequência</th><th>Duração</th><th style="text-align:right">Ações</th></tr></thead>
           <tbody>${prescricoes.map((p) => `<tr>
-            <td><span class="seq-ball">${p.numero_sequencial}</span></td>
-            <td><span class="key-chip">Consulta #${id} - Item #<b>${p.numero_sequencial}</b></span></td>
-            <td><strong style="font-weight:500">${esc(p.nome_medicamento)}</strong></td>
+            <td class="key">Consulta #${id} - Item #${p.numero_sequencial}</td>
+            <td>${esc(p.nome_medicamento)}</td>
             <td>${esc(p.dosagem)}</td>
             <td>${esc(p.frequencia)}</td>
             <td>${esc(p.duracao_tratamento)}</td>
             <td>${rowActions('prescricoes', p)}</td></tr>`).join('')}</tbody>
-        </table>${prescricoes.length ? '' : `<div class="empty">${ic('pill')}<p>Nenhum medicamento prescrito nesta consulta.</p></div>`}</div>
+        </table>${prescricoes.length ? '' : '<div class="empty">Nenhum medicamento prescrito.</div>'}</div>
       </section>
     </div>`;
   refreshIcons();
@@ -660,14 +601,14 @@ async function saveClinical(form) {
     toast('UPDATE · CONSULTA', res.message);
     await Promise.all([refreshRecord(), loadAll({ silent: true })]);
   } catch (err) {
-    toast('ERRO MySQL · UPDATE CONSULTA', err.message, true);
+    toast('Erro · UPDATE CONSULTA', err.message, true);
   }
 }
 
 async function saveProc(form) {
   const r = state.record;
   const { values, valid } = readForm(form);
-  if (!valid) return toast('VALIDAÇÃO', 'Informe procedimento, data, quantidade e valor cobrado.', true);
+  if (!valid) return toast('Campos obrigatórios', 'Informe procedimento, data, quantidade e valor.', true);
   const editing = r.editProc;
   const op = editing ? 'UPDATE' : 'INSERT';
   try {
@@ -678,14 +619,14 @@ async function saveProc(form) {
     r.editProc = null;
     await Promise.all([refreshRecord(), loadAll({ silent: true })]);
   } catch (err) {
-    toast(`ERRO MySQL · ${op} CONSULTA_PROCEDIMENTO`, err.message, true);
+    toast(`Erro · ${op} CONSULTA_PROCEDIMENTO`, err.message, true);
   }
 }
 
 async function saveRx(form) {
   const r = state.record;
   const { values, valid } = readForm(form);
-  if (!valid) return toast('VALIDAÇÃO', 'Preencha medicamento, dosagem, frequência e duração.', true);
+  if (!valid) return toast('Campos obrigatórios', 'Preencha medicamento, dosagem, frequência e duração.', true);
   const editing = r.editRx;
   const op = editing ? 'UPDATE' : 'INSERT';
   try {
@@ -696,7 +637,7 @@ async function saveRx(form) {
     r.editRx = null;
     await Promise.all([refreshRecord(), loadAll({ silent: true })]);
   } catch (err) {
-    toast(`ERRO MySQL · ${op} ITEM_PRESCRICAO`, err.message, true);
+    toast(`Erro · ${op} ITEM_PRESCRICAO`, err.message, true);
   }
 }
 
@@ -764,7 +705,7 @@ document.addEventListener('change', (e) => {
 $('#entity-form').addEventListener('submit', submitForm);
 $('#confirm-delete').addEventListener('click', confirmDelete);
 $('#record-dialog').addEventListener('close', () => { state.record = null; });
-$('#refresh').addEventListener('click', async () => { await loadAll(); toast('SELECT', 'Dados recarregados do MySQL.'); });
+$('#refresh').addEventListener('click', async () => { await loadAll(); toast('SELECT', 'Dados recarregados.'); });
 $('#menu').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
 $('#scrim').addEventListener('click', () => $('#sidebar').classList.remove('open'));
 
