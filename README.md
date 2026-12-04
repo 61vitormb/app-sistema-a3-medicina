@@ -4,6 +4,13 @@ Implement exactly the screenshot and nothing else
 
 This project was built with [Lovable](https://lovable.dev).
 
+## Versões ligadas ao MySQL
+
+A prévia do Lovable usa só dados de demonstração. Para usar o banco `clinica_medica` de verdade, rode uma destas versões no computador:
+
+- `clinica-java/` — Java 17 + Spring Boot + JdbcTemplate (veja `clinica-java/README.md`)
+- `local-clinic/` — Node.js + Express + mysql2 (veja `local-clinic/README.md`)
+
 ## Build with Lovable
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/d7313a7f-4d5a-4512-a66c-a273b5a9f4ab).

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clínica A3</title>
+  <meta name="description" content="Sistema de gestão de clínica médica (Avaliação A3 de Banco de Dados).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+  <!-- Tailwind CSS e ícones Lucide via CDN: sem etapa de build -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#dashboard">
+      <span class="brand-mark">A3</span>
+      <span>
+        <span class="brand-name">Clínica</span>
+        <span class="brand-caption">Gestão de clínica médica</span>
+      </span>
+    </a>
+
+    <nav id="nav" class="nav"></nav>
+
+    <div class="sidebar-bottom">
+      <div class="db-status" id="db-status">Verificando conexão…</div>
+    </div>
+  </aside>
+  <div class="sidebar-scrim" id="scrim"></div>
+
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-btn mobile-only" id="menu" aria-label="Abrir menu"><i data-lucide="menu"></i></button>
+      <span class="topbar-title" id="crumb">Visão geral</span>
+      <div class="topbar-right">
+        <span class="muted" id="today"></span>
+        <button id="refresh" class="icon-btn" title="Recarregar dados" aria-label="Recarregar dados"><i data-lucide="refresh-cw"></i></button>
+      </div>
+    </header>
+
+    <main id="main" class="content"></main>
+
+    <footer class="page-footer">Clínica A3 · Java, Spring Boot e MySQL</footer>
+  </div>
+
+  <!-- Cadastro / edição -->
+  <dialog id="form-dialog" class="modal">
+    <form id="entity-form" novalidate>
+      <div class="modal-head">
+        <div>
+          <h2 id="form-title">Novo registro</h2>
+          <p id="form-sub" class="muted"></p>
+        </div>
+        <button type="button" class="icon-btn" data-close="form-dialog" aria-label="Fechar"><i data-lucide="x"></i></button>
+      </div>
+      <div class="form-grid" id="fields"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-close="form-dialog">Cancelar</button>
+        <button type="submit" class="btn dark" id="form-submit"><span>Salvar</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Prontuário da consulta -->
+  <dialog id="record-dialog" class="modal record">
+    <div id="record-body"></div>
+  </dialog>
+
+  <!-- Confirmação de exclusão -->
+  <dialog id="delete-dialog" class="modal small">
+    <h2 id="delete-title">Excluir registro?</h2>
+    <p id="delete-text" class="muted"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close="delete-dialog">Cancelar</button>
+      <button class="btn danger" id="confirm-delete">Excluir</button>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

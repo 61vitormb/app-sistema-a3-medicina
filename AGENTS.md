@@ -32,4 +32,5 @@ use the editor.
 ## Application architecture
 - Keep the hosted preview on TanStack Start with shared clinic screens and in-memory demonstration state; it must never imply a live database connection.
 - Keep the separately deliverable Express application under `local-clinic/`; it runs on the user's Node host because the existing MySQL requires a native MySQL connection, not the hosted Worker runtime.
+- Keep the Java (Spring Boot + JdbcTemplate, no ORM) version under `clinica-java/` with the same REST routes and frontend; keep `clinica-java/src/main/resources/static/` in sync with `local-clinic/public/`.
 - Route all local database access through parameterized SQL in `local-clinic/routes/`; whitelist identifiers and lock the parent consultation before allocating prescription sequence numbers to prevent concurrent duplicates.
